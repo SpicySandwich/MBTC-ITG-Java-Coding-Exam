@@ -89,8 +89,9 @@ public class AccountServiceImpl implements AccountService {
 
         response.setSavings(savingsList);
 
-        response.setTransactionStatusCode(302);
-        response.setTransactionStatusDescription("Customer Account found");
+        AccountResponseDTO status =  payloadUtil.statusResponse(null,003);
+        response.setTransactionStatusCode(status.getTransactionStatusCode());
+        response.setTransactionStatusDescription(status.getTransactionStatusDescription());
 
         return response;
     }
