@@ -24,18 +24,21 @@ public class AccountController {
 
     @PostMapping("/v1/account")
     public ResponseEntity<AccountResponseDTO> createAccount(@RequestBody Account account){
-        return new ResponseEntity<>(accountService.createAccount(account), HttpStatus.CREATED);
+        AccountResponseDTO accountResponseDTO = accountService.createAccount(account);
+        return new ResponseEntity<>(accountResponseDTO, HttpStatus.valueOf(accountResponseDTO.getTransactionStatusCode()));
 
     }
 
     @GetMapping("/v1/account/{customerNumber}")
     public ResponseEntity <AccountResponseDTO> findAccount(@PathVariable String customerNumber){
-        return new ResponseEntity<>(accountService.findAccount(customerNumber), HttpStatus.MOVED_TEMPORARILY);
+        AccountResponseDTO accountResponseDTO =  accountService.findAccount(customerNumber);
+        return new ResponseEntity<>(accountResponseDTO, HttpStatus.valueOf(accountResponseDTO.getTransactionStatusCode()));
     }
 
     @PostMapping("/v1/account/{customerNumber}/saving")
     public ResponseEntity<AccountResponseDTO> createSaving(@RequestBody Savings savings, @PathVariable String customerNumber){
-        return new ResponseEntity<>(savingService.createSaving(savings,customerNumber),HttpStatus.CREATED);
+        AccountResponseDTO accountResponseDTO = savingService.createSaving(savings,customerNumber);
+        return new ResponseEntity<>(accountResponseDTO,HttpStatus.valueOf(accountResponseDTO.getTransactionStatusCode()));
     }
 
 

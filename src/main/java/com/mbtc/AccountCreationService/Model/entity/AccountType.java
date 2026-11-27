@@ -21,12 +21,18 @@ public enum AccountType {
 
     @JsonCreator
     public static AccountType fromValue(String value) {
+
+        if (value == null || value.trim().isEmpty()) {
+            return null;
+        }
+
         for (AccountType type : values()) {
-            if (type.description.equalsIgnoreCase(value)
-                    || type.name().equalsIgnoreCase(value)) {
+            if (type.description.equalsIgnoreCase(value.trim())
+                    || type.name().equalsIgnoreCase(value.trim())) {
                 return type;
             }
         }
+
         throw new IllegalArgumentException("Invalid account type: " + value);
     }
 }
