@@ -158,39 +158,31 @@ public class AccountServiceTest {
     }
 
     @Test
-    void findAccount_shouldReturnCustomerAccount_WhenCustomerNumberExists() {
+    void findAccount_shouldReturnNotFoundStatus_WhenCustomerNumberDoesNotExist() {
 
-        Account account = new Account();
-        account.setCustomerNumber("1234567890");
-        account.setCustomerName("John Doe");
-        account.setCustomerMobile("09123456789");
-        account.setCustomerEmail("john@gmail.com");
-        account.setAddress1("Manila");
-        account.setAddress2("Philippines");
-        account.setSavings(new ArrayList<>());
+        AccountResponseDTO statusResponse = new AccountResponseDTO();
+        statusResponse.setTransactionStatusCode(404);
+        statusResponse.setTransactionStatusDescription("Customer Account not found");
 
         when(accountRepo.findByCustomerNumber("1234567890"))
-                .thenReturn(Optional.of(account));
+                .thenReturn(Optional.empty());
+
+        when(payloadUtil.statusResponse(null, 004))
+                .thenReturn(statusResponse);
 
         AccountResponseDTO response =
                 accountService.findAccount("1234567890");
 
         assertNotNull(response);
-        assertEquals("1234567890", response.getCustomerNumber());
-        assertEquals("John Doe", response.getCustomerName());
-        assertEquals("09123456789", response.getCustomerMobile());
-        assertEquals("john@gmail.com", response.getCustomerEmail());
-        assertEquals("Manila", response.getAddress1());
-        assertEquals("Philippines", response.getAddress2());
 
-        assertEquals(302, response.getTransactionStatusCode());
-        assertEquals("Customer Account found",
+        assertNull(response.getCustomerNumber());
+
+        assertEquals(404, response.getTransactionStatusCode());
+        assertEquals("Customer Account not found",
                 response.getTransactionStatusDescription());
 
-        assertNotNull(response.getSavings());
-        assertTrue(response.getSavings().isEmpty());
-
         verify(accountRepo).findByCustomerNumber("1234567890");
+        verify(payloadUtil).statusResponse(null, 004);
     }
 
     @Test
@@ -206,17 +198,27 @@ public class AccountServiceTest {
         account.setCustomerName("John Doe");
         account.setSavings(Arrays.asList(savings));
 
+        AccountResponseDTO statusResponse = new AccountResponseDTO();
+        statusResponse.setTransactionStatusCode(302);
+        statusResponse.setTransactionStatusDescription("Customer Account found");
+
         when(accountRepo.findByCustomerNumber("1234567890"))
                 .thenReturn(Optional.of(account));
+
+        when(payloadUtil.statusResponse(null, 003))
+                .thenReturn(statusResponse);
 
         AccountResponseDTO response =
                 accountService.findAccount("1234567890");
 
         assertNotNull(response);
+        assertEquals("1234567890", response.getCustomerNumber());
+        assertEquals("John Doe", response.getCustomerName());
+
+        assertNotNull(response.getSavings());
         assertEquals(1, response.getSavings().size());
 
-        SavingsResponseDTO savingsResponse =
-                response.getSavings().get(0);
+        SavingsResponseDTO savingsResponse = response.getSavings().get(0);
 
         assertEquals("9876543210", savingsResponse.getAccountNumber());
         assertEquals(AccountType.S, savingsResponse.getAccountType());
@@ -224,7 +226,10 @@ public class AccountServiceTest {
                 savingsResponse.getAvailableBalance());
 
         assertEquals(302, response.getTransactionStatusCode());
+        assertEquals("Customer Account found",
+                response.getTransactionStatusDescription());
 
         verify(accountRepo).findByCustomerNumber("1234567890");
+        verify(payloadUtil).statusResponse(null, 003);
     }
 }
