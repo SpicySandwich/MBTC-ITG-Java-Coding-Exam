@@ -25,7 +25,7 @@ public class Savings {
     @Column(nullable = false, unique = true)
     private String accountNumber;
 
-    @NotNull(message = "Account type is required")
+    @NotNull(message = "Account type is required field")
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private AccountType accountType;

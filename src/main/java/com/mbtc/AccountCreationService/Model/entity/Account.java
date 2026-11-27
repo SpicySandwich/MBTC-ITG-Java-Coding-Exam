@@ -28,23 +28,23 @@ public class Account {
     @Column(unique = true, nullable = false)
     private String customerNumber;
 
-    @NotBlank(message = "Name is required")
+    @NotBlank(message = "Name is required field")
     @Size(max = 50, message = "Customer name must not exceed 50 characters")
     @Column(length = 50, nullable = false)
     private String customerName;
 
-    @NotBlank(message = "Mobile is required")
+    @NotBlank(message = "Mobile is required field")
     @Size(max = 20, message = "Customer mobile must not exceed 20 characters")
     @Column(length = 20, nullable = false)
     private String customerMobile;
 
-    @NotBlank(message = "Email is required")
+    @NotBlank(message = "Email is required field")
     @Email(message = "Invalid customer email format")
     @Size(max = 50, message = "Customer email must not exceed 50 characters")
     @Column(length = 50, nullable = false, unique = true)
     private String customerEmail;
 
-    @NotBlank(message = "Address 1 is required")
+    @NotBlank(message = "Address 1 is required field")
     @Size(max = 100, message = "Address 1 must not exceed 100 characters")
     @Column(length = 100, nullable = false)
     private String address1;
